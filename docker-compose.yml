@@ -1,0 +1,38 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: kolmogorov-bench-pg
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${KBENCH_PG_USER:-kbench}
+      POSTGRES_PASSWORD: ${KBENCH_PG_PASSWORD:?Set KBENCH_PG_PASSWORD in local .env}
+      POSTGRES_DB: ${KBENCH_PG_DB:-kolmogorov_bench}
+    ports:
+      - "127.0.0.1:${KBENCH_PG_PORT:-5439}:5432"
+    command:
+      - postgres
+      - -c
+      - max_connections=200
+      - -c
+      - shared_buffers=512MB
+      - -c
+      - effective_cache_size=1536MB
+      - -c
+      - work_mem=32MB
+      - -c
+      - maintenance_work_mem=256MB
+      - -c
+      - checkpoint_completion_target=0.9
+      - -c
+      - wal_compression=zstd
+    volumes:
+      - kbench_pgdata:/var/lib/postgresql/data
+      - ./sql/001_schema.sql:/docker-entrypoint-initdb.d/001_schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${KBENCH_PG_USER:-kbench} -d ${KBENCH_PG_DB:-kolmogorov_bench}"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  kbench_pgdata:

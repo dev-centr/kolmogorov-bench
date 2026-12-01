@@ -1,0 +1,24 @@
+# Allow-list gitignore
+*
+
+!/.gitignore
+!/.env.example
+!/README.md
+!/pyproject.toml
+!/uv.lock
+!/docker-compose.yml
+
+!/sql/
+!/sql/*.sql
+
+!/data/
+!/data/*.json
+!/data/challenges/
+!/data/challenges/**
+
+!/src/
+!/src/kbench/
+!/src/kbench/*.py
+
+!/exports/
+!/exports/devcentr-summary.json
